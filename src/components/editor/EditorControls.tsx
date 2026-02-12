@@ -4,7 +4,7 @@ import React from 'react';
 import { useMapStore } from '@/store/useMapStore';
 import CitySelector from './CitySelector';
 import { COLOMBIA_CITIES } from '@/data/colombia-cities';
-import { Layout, Map as MapIcon, Type, Smartphone, Monitor, Palette, Shuffle, LocateFixed, Wand2 } from 'lucide-react';
+import { Layout, Map as MapIcon, Type, Smartphone, Monitor, Palette, Shuffle, LocateFixed, Square, ToggleRight, ToggleLeft } from 'lucide-react';
 
 const PRESET_THEMES = [
   { id: 'light', name: 'Light' },
@@ -14,373 +14,264 @@ const PRESET_THEMES = [
 ];
 
 const TEXT_STYLES = [
-  { id: 'box', name: 'Classic Box', description: 'Solid container' },
-  { id: 'minimal', name: 'Minimal', description: 'Clean glass effect' },
-  { id: 'gradient', name: 'Modern Fade', description: 'Text over map' },
+  { id: 'box', name: 'Classic' },
+  { id: 'minimal', name: 'Minimal' },
+  { id: 'gradient', name: 'Modern' },
 ];
 
 export default function EditorControls() {
   const {
-    theme,
-    setTheme,
-    title,
-    subtitle,
-    setText,
-    orientation,
-    setOrientation,
-    setCoords,
-    setZoom,
-    showLabels,
-    setShowLabels,
-    mapColors,
-    setMapColor,
-    isCustomMode,
-    setIsCustomMode,
-    textStyle,
-    setTextStyle
+    theme, setTheme, title, subtitle, setText,
+    orientation, setOrientation, setCoords, setZoom,
+    showLabels, setShowLabels, mapColors, setMapColor,
+    isCustomMode, setIsCustomMode, textStyle, setTextStyle,
+    font, setFont, showFrame, setShowFrame, labelScale, setLabelScale
   } = useMapStore();
 
   const [isRandomizing, setIsRandomizing] = React.useState(false);
 
-  // Helper to get random item from array
-  const randomItem = (arr: string[]) => arr[Math.floor(Math.random() * arr.length)];
+  const getRandomColor = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
 
   const handleRandomize = () => {
     setIsRandomizing(true);
     setIsCustomMode(true);
-
-    // Curated palettes parts to mix
-    const backgrounds = ['#f0f2f5', '#eef2f3', '#fff1eb', '#ebedee', '#FDFBF7', '#1a1a1a', '#2d3436'];
-    const waters = ['#b8c6db', '#89f7fe', '#a1c4fd', '#c2e9fb', '#accbee', '#74b9ff', '#0984e3'];
-    const roads = ['#2c3e50', '#000000', '#434343', '#596164', '#1e3c72', '#636e72', '#b2bec3'];
-    const natures = ['#d4fc79', '#96e6a1', '#84fab0', '#e0c3fc', '#f5f7fa', '#badc58', '#6ab04c'];
-    const buildings = ['#d9d9d9', '#b2bec3', '#dfe6e9', '#636e72', '#2d3436'];
-    const accents = ['#e17055', '#d63031', '#0984e3', '#00b894', '#6c5ce7', '#fdcb6e'];
-
-    // Simulate "slot machine" effect
     let iterations = 0;
     const interval = setInterval(() => {
-      setMapColor('background', randomItem(backgrounds));
-      setMapColor('water', randomItem(waters));
-      setMapColor('highway', randomItem(roads));
-      setMapColor('urban', randomItem(roads));
-      setMapColor('rural', randomItem(roads));
-      setMapColor('nature', randomItem(natures));
-      setMapColor('building', randomItem(buildings));
-      setMapColor('border', randomItem(roads));
-      setMapColor('airport', randomItem(accents));
-      setMapColor('text', randomItem(roads));
-
+      (Object.keys(mapColors) as Array<keyof typeof mapColors>).forEach((key) => {
+        setMapColor(key, getRandomColor());
+      });
       iterations++;
-      if (iterations > 5) {
+      if (iterations > 10) {
         clearInterval(interval);
         setIsRandomizing(false);
       }
-    }, 100);
+    }, 80);
   };
 
   const handleTeleport = () => {
     const randomCity = COLOMBIA_CITIES[Math.floor(Math.random() * COLOMBIA_CITIES.length)];
     setCoords(randomCity.lat, randomCity.lng);
-    setZoom(13); // Reset zoom to a good view
-
-    // Smart Title Update
+    setZoom(13);
     const displaySubtitle = randomCity.name === 'BOGOTÁ' ? 'DISTRITO CAPITAL' : randomCity.department.toUpperCase();
     setText(randomCity.name, displaySubtitle);
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Map Customizer</h1>
-        <p className="text-slate-500 text-sm">Create your custom map poster.</p>
+    <div className="space-y-8 pb-10">
+      <div className="border-b border-slate-100 pb-4">
+        <h1 className="text-2xl font-black text-slate-900 tracking-tight">MAPZY <span className="text-blue-600 font-light">STUDIO</span></h1>
+        <p className="text-slate-400 text-xs uppercase tracking-widest font-bold mt-1">Premium Poster Creator</p>
       </div>
 
-      {/* Magic Tools (Teleport Only) */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 text-slate-700 font-semibold mb-2">
-          <Wand2 size={18} />
-          <h2>Magic Tools</h2>
-        </div>
-        <div className="grid grid-cols-1 gap-3">
-          <button
-            onClick={handleTeleport}
-            className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-emerald-500 to-teal-600 text-white rounded-lg shadow-md hover:shadow-lg transition-all active:scale-95"
-          >
-            <LocateFixed size={20} className="mb-2" />
-            <span className="text-sm font-bold">Teletranspórtame</span>
-            <span className="text-[10px] opacity-80">Random City</span>
-          </button>
-        </div>
+      <section className="space-y-3">
+        <button
+          onClick={handleTeleport}
+          className="w-full group relative overflow-hidden flex items-center justify-center gap-3 p-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-xl shadow-lg shadow-indigo-200 hover:shadow-indigo-300 transition-all active:scale-[0.98]"
+        >
+          <div className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+          <LocateFixed size={20} />
+          <div className="text-left">
+            <span className="block text-sm font-bold leading-none">Teletranspórtame</span>
+            <span className="text-[10px] opacity-70 uppercase tracking-wider">Aventura Aleatoria</span>
+          </div>
+        </button>
       </section>
 
-      {/* Text Section */}
+      {/* Typography & Location - RESTORED INPUTS */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-slate-700 font-semibold mb-2">
-          <Type size={18} />
+        <div className="flex items-center gap-2 text-slate-800 font-bold text-sm uppercase tracking-wider">
+          <Type size={16} className="text-blue-600" />
           <h2>Typography & Location</h2>
         </div>
-        <div className="space-y-3">
+        <div className="space-y-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
           <CitySelector />
-
-          <div>
-            <label className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1 block">Title</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setText(e.target.value, subtitle)}
-              className="w-full p-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-              placeholder="e.g. MEDELLÍN"
-            />
-          </div>
-          <div>
-            <label className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1 block">Subtitle</label>
-            <input
-              type="text"
-              value={subtitle}
-              onChange={(e) => setText(title, e.target.value)}
-              className="w-full p-2 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-              placeholder="e.g. 6.2442° N, 75.5812° W"
-            />
-          </div>
-
-          {/* Text Style Selector */}
-          <div>
-            <label className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-2 block">Layout Style</label>
-            <div className="grid grid-cols-3 gap-2">
-              {TEXT_STYLES.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setTextStyle(t.id as any)}
-                  className={`p-2 rounded border text-center transition-all ${textStyle === t.id
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold'
-                    : 'border-slate-200 hover:border-blue-300 text-slate-600'
-                    }`}
-                >
-                  <div className="text-xs font-bold mb-1">{t.name}</div>
-                </button>
-              ))}
+          
+          <div className="space-y-3">
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1 block">City Name</label>
+              <input 
+                type="text" 
+                value={title} 
+                onChange={(e) => setText(e.target.value, subtitle)}
+                className="w-full p-2.5 bg-slate-50 border border-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                placeholder="E.g. MEDELLÍN"
+              />
+            </div>
+            <div>
+              <label className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1 block">Coordinates / Tagline</label>
+              <input 
+                type="text" 
+                value={subtitle} 
+                onChange={(e) => setText(title, e.target.value)}
+                className="w-full p-2.5 bg-slate-50 border border-slate-100 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                placeholder="E.g. ANTIOQUIA, COLOMBIA"
+              />
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Map Settings Section */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-slate-700 font-semibold">
-            <Layout size={18} />
-            <h2>Map Settings</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => setFont('sans')}
+              className={`p-3 rounded-lg border text-sm font-bold transition-all ${font === 'sans' ? 'ring-2 ring-blue-500 ring-offset-2 bg-slate-900 text-white border-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+            >
+              Modern Sans
+            </button>
+            <button
+              onClick={() => setFont('serif')}
+              className={`p-3 rounded-lg border text-sm font-serif transition-all ${font === 'serif' ? 'ring-2 ring-blue-500 ring-offset-2 bg-slate-900 text-white border-slate-900' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
+            >
+              Elegant Serif
+            </button>
+          </div>
+
+          <div className="space-y-2 pt-2">
+            <div className="flex justify-between items-center">
+              <label className="text-[10px] uppercase tracking-widest text-slate-400 font-bold">Label Size</label>
+              <span className="text-[10px] font-mono font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">{labelScale.toFixed(1)}x</span>
+            </div>
+            <input 
+              type="range" 
+              min="0.5" 
+              max="2.0" 
+              step="0.1" 
+              value={labelScale}
+              onChange={(e) => setLabelScale(parseFloat(e.target.value))}
+              className="w-full h-1.5 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-blue-600"
+            />
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 pt-2">
+            {TEXT_STYLES.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTextStyle(t.id as any)}
+                className={`py-2 px-1 rounded-md border text-[10px] font-bold uppercase tracking-tighter transition-all ${textStyle === t.id ? 'bg-blue-50 border-blue-200 text-blue-700' : 'border-slate-100 text-slate-400 hover:bg-slate-50'}`}
+              >
+                {t.name}
+              </button>
+            ))}
           </div>
         </div>
-
-        <div className="flex items-center justify-between p-3 bg-slate-50 rounded-md border border-slate-200">
-          <span className="text-sm text-slate-600 font-medium">Show Labels</span>
-          <button
-            onClick={() => setShowLabels(!showLabels)}
-            className={`w-11 h-6 flex items-center rounded-full transition-colors duration-200 ease-in-out px-1 ${showLabels ? 'bg-blue-600' : 'bg-slate-300'}`}
-          >
-            <div className={`w-4 h-4 bg-white rounded-full shadow-sm transform transition-transform duration-200 ${showLabels ? 'translate-x-5' : 'translate-x-0'}`} />
-          </button>
-        </div>
       </section>
 
-      {/* Style Section */}
+      {/* Map Style & Frame - RESTORED LABELS TOGGLE */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-slate-700 font-semibold mb-2">
-          <MapIcon size={18} />
-          <h2>Base Style</h2>
+        <div className="flex items-center gap-2 text-slate-800 font-bold text-sm uppercase tracking-wider">
+          <MapIcon size={16} className="text-blue-600" />
+          <h2>Map Aesthetics</h2>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+        
+        <div className="space-y-2">
+          <button
+            onClick={() => setShowLabels(!showLabels)}
+            className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all ${showLabels ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white border-slate-200 text-slate-600'}`}
+          >
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+              {showLabels ? <ToggleRight size={18} /> : <ToggleLeft size={18} />}
+              Show Map Labels
+            </div>
+          </button>
+
+          <button
+            onClick={() => setShowFrame(!showFrame)}
+            className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all ${showFrame ? 'bg-slate-900 text-white border-slate-900 shadow-lg' : 'bg-white border-slate-200 text-slate-600'}`}
+          >
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+              <Square size={14} />
+              White Gallery Frame
+            </div>
+            <div className={`w-8 h-4 rounded-full relative transition-colors ${showFrame ? 'bg-blue-500' : 'bg-slate-200'}`}>
+              <div className={`absolute top-0.5 w-3 h-3 bg-white rounded-full transition-transform ${showFrame ? 'translate-x-4' : 'translate-x-0'}`} />
+            </div>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 pt-2">
           {PRESET_THEMES.map((s) => (
             <button
               key={s.id}
-              onClick={() => {
-                setIsCustomMode(false);
-                setTheme(s.id);
-              }}
-              className={`p-3 text-sm rounded-md border transition-all ${theme === s.id && !isCustomMode
-                ? 'bg-blue-600 border-blue-600 text-white shadow-md'
-                : 'bg-white border-slate-200 text-slate-600 hover:border-blue-400'
-                }`}
+              onClick={() => { setIsCustomMode(false); setTheme(s.id); }}
+              className={`p-3 text-xs font-bold rounded-lg border transition-all ${theme === s.id && !isCustomMode ? 'ring-2 ring-blue-500 ring-offset-2 bg-blue-600 text-white border-blue-600' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-400'}`}
             >
               {s.name}
             </button>
           ))}
-          {/* Custom Button */}
           <button
             onClick={() => setIsCustomMode(true)}
-            className={`p-3 text-sm rounded-md border transition-all ${isCustomMode
-              ? 'bg-blue-600 border-blue-600 text-white shadow-md'
-              : 'bg-white border-slate-200 text-slate-600 hover:border-blue-400'
-              }`}
+            className={`p-3 text-xs font-bold rounded-lg border transition-all ${isCustomMode ? 'ring-2 ring-blue-500 ring-offset-2 bg-slate-900 text-white border-slate-900' : 'bg-white border-slate-200 text-slate-500 hover:border-slate-400'}`}
           >
-            Custom
+            Custom Palette
           </button>
         </div>
       </section>
 
-      {/* Color Customizer Section - Only visible in Custom Mode */}
       {isCustomMode && (
-        <section className="space-y-4 animate-in fade-in zoom-in duration-300">
-
-          {/* Randomizer Button */}
-          <button
-            onClick={handleRandomize}
-            disabled={isRandomizing}
-            className="w-full flex items-center justify-center gap-2 p-3 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-md shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-70 mb-4"
-          >
-            <Shuffle size={18} className={` ${isRandomizing ? 'animate-spin' : ''}`} />
-            <span className="font-bold text-sm">Inspírame (Random Colors)</span>
-          </button>
-
-          <div className="flex items-center gap-2 text-slate-700 font-semibold mb-2">
-            <Palette size={18} />
-            <h2>Color Scheme</h2>
+        <section className="space-y-4 animate-in slide-in-from-bottom-2 duration-500">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-slate-800 font-bold text-sm uppercase tracking-wider">
+              <Palette size={16} className="text-pink-500" />
+              <h2>Color Palette</h2>
+            </div>
+            <button
+              onClick={handleRandomize}
+              disabled={isRandomizing}
+              className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg transition-all active:scale-95 disabled:opacity-50"
+            >
+              <Shuffle size={14} className={isRandomizing ? 'animate-spin' : ''} />
+              <span className="text-[10px] font-black uppercase tracking-widest">Inspírame</span>
+            </button>
           </div>
-          <div className="space-y-3 bg-slate-50 p-4 rounded-md border border-slate-200">
 
-            {/* Terrain Group */}
-            <div className="pb-3 border-b border-slate-200">
-              <span className="text-xs uppercase font-bold text-slate-400 mb-2 block">Terrain</span>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-600">Land & Usage</label>
-                <div className="flex flex-col items-end">
-                  <input
-                    type="color"
-                    value={mapColors?.background || '#ffffff'}
-                    onChange={(e) => setMapColor('background', e.target.value)}
-                    className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                    title="Controls Background & Land Use"
-                  />
-                  <span className="text-[10px] text-slate-400">Controls Land & Use</span>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4 bg-white p-4 rounded-xl border border-slate-100 shadow-sm">
+            {[
+              { key: 'background', label: 'Land & Grounds' },
+              { key: 'water', label: 'Water Bodies' },
+              { key: 'nature', label: 'Nature / Parks' },
+              { key: 'roadMain', label: 'Highways / Main' },
+              { key: 'roadStreet', label: 'Secondary / Streets' },
+              { key: 'roadMinor', label: 'Paths / Resid.' },
+              { key: 'building', label: 'Buildings' },
+              { key: 'border', label: 'Borders' },
+            ].map((color) => (
+              <div key={color.key} className="flex flex-col gap-1.5">
+                <label className="text-[9px] uppercase tracking-widest text-slate-400 font-black">{color.label}</label>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-8 h-8 rounded-full border border-slate-100 overflow-hidden shadow-sm">
+                    <input
+                      type="color"
+                      value={(mapColors as any)[color.key]}
+                      onChange={(e) => setMapColor(color.key as any, e.target.value)}
+                      className="absolute inset-[-10px] w-[200%] h-[200%] cursor-pointer"
+                    />
+                  </div>
+                  <span className="text-[9px] font-mono text-slate-400 uppercase">{(mapColors as any)[color.key]}</span>
                 </div>
               </div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-600">Nature & Parks</label>
-                <input
-                  type="color"
-                  value={mapColors?.nature || '#e6e6e6'}
-                  onChange={(e) => setMapColor('nature', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <label className="text-sm text-slate-600">Water</label>
-                <input
-                  type="color"
-                  value={mapColors?.water || '#e0e0e0'}
-                  onChange={(e) => setMapColor('water', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-            </div>
-
-            {/* Structures & Borders */}
-            <div className="pb-3 border-b border-slate-200">
-              <span className="text-xs uppercase font-bold text-slate-400 mb-2 block">Structures</span>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-600">Buildings</label>
-                <input
-                  type="color"
-                  value={mapColors?.building || '#d9d9d9'}
-                  onChange={(e) => setMapColor('building', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-600">Airports</label>
-                <input
-                  type="color"
-                  value={mapColors?.airport || '#808080'}
-                  onChange={(e) => setMapColor('airport', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <label className="text-sm text-slate-600">Borders</label>
-                <input
-                  type="color"
-                  value={mapColors?.border || '#a0a0a0'}
-                  onChange={(e) => setMapColor('border', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-            </div>
-
-            {/* Roads */}
-            <div>
-              <span className="text-xs uppercase font-bold text-slate-400 mb-2 block">Road Network</span>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-600">Highways</label>
-                <input
-                  type="color"
-                  value={mapColors?.highway || '#000000'}
-                  onChange={(e) => setMapColor('highway', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-              <div className="flex items-center justify-between mb-2">
-                <label className="text-sm text-slate-600">Urban Streets</label>
-                <input
-                  type="color"
-                  value={mapColors?.urban || '#333333'}
-                  onChange={(e) => setMapColor('urban', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <label className="text-sm text-slate-600">Rural Roads</label>
-                <input
-                  type="color"
-                  value={mapColors?.rural || '#cccccc'}
-                  onChange={(e) => setMapColor('rural', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-            </div>
-
-            {showLabels && (
-              <div className="flex items-center justify-between pt-3 border-t border-slate-200">
-                <label className="text-sm text-slate-600">Text & Icons</label>
-                <input
-                  type="color"
-                  value={mapColors?.text || '#000000'}
-                  onChange={(e) => setMapColor('text', e.target.value)}
-                  className="h-8 w-14 cursor-pointer rounded border border-slate-300"
-                />
-              </div>
-            )}
+            ))}
           </div>
         </section>
       )}
 
-      {/* Layout Section */}
+      {/* Orientation */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2 text-slate-700 font-semibold mb-2">
-          <Layout size={18} />
-          <h2>Layout</h2>
+        <div className="flex items-center gap-2 text-slate-800 font-bold text-sm uppercase tracking-wider">
+          <Layout size={16} className="text-blue-600" />
+          <h2>Orientation</h2>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => setOrientation('portrait')}
-            className={`flex-1 flex items-center justify-center gap-2 p-3 text-sm rounded-md border transition-all ${orientation === 'portrait'
-              ? 'bg-blue-600 border-blue-600 text-white shadow-md'
-              : 'bg-white border-slate-200 text-slate-600 hover:border-blue-400'
-              }`}
+            className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${orientation === 'portrait' ? 'ring-2 ring-blue-500 ring-offset-2 bg-white border-blue-100 shadow-md' : 'bg-slate-50 border-transparent text-slate-400'}`}
           >
-            <Smartphone size={16} />
-            Portrait
+            <Smartphone size={20} className={orientation === 'portrait' ? 'text-blue-600' : ''} />
+            <span className="text-[10px] font-bold uppercase">Portrait</span>
           </button>
           <button
             onClick={() => setOrientation('landscape')}
-            className={`flex-1 flex items-center justify-center gap-2 p-3 text-sm rounded-md border transition-all ${orientation === 'landscape'
-              ? 'bg-blue-600 border-blue-600 text-white shadow-md'
-              : 'bg-white border-slate-200 text-slate-600 hover:border-blue-400'
-              }`}
+            className={`flex-1 flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${orientation === 'landscape' ? 'ring-2 ring-blue-500 ring-offset-2 bg-white border-blue-100 shadow-md' : 'bg-slate-50 border-transparent text-slate-400'}`}
           >
-            <Monitor size={16} />
-            Landscape
+            <Monitor size={20} className={orientation === 'landscape' ? 'text-blue-600' : ''} />
+            <span className="text-[10px] font-bold uppercase">Landscape</span>
           </button>
         </div>
       </section>

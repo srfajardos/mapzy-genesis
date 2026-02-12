@@ -12,7 +12,6 @@ export default function CitySelector() {
 
     const filteredCities = useMemo(() => {
         if (!searchTerm) {
-            // Show featured cities by default
             return COLOMBIA_CITIES.filter(c => c.featured);
         }
         const term = searchTerm.toLowerCase();
@@ -24,16 +23,17 @@ export default function CitySelector() {
 
     const handleSelectCity = (city: City) => {
         setCoords(city.lat, city.lng);
-        setText(city.name, `${city.department}, Colombia`);
-        setSearchTerm(''); // Clear search on select? or keep it? user preference. Let's clear to show selection.
+        const displaySubtitle = city.name === 'BOGOTÁ' ? 'DISTRITO CAPITAL' : city.department.toUpperCase();
+        setText(city.name, displaySubtitle);
+        setSearchTerm('');
         setIsOpen(false);
     };
 
     return (
         <div className="relative">
-            <label className="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1 block">Search City</label>
+            <label className="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-black mb-2 block">Search Location</label>
 
-            <div className="relative">
+            <div className="relative group">
                 <input
                     type="text"
                     value={searchTerm}
@@ -42,10 +42,10 @@ export default function CitySelector() {
                         if (!isOpen) setIsOpen(true);
                     }}
                     onFocus={() => setIsOpen(true)}
-                    className="w-full p-2 pl-9 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50"
-                    placeholder="Type to search (e.g. Ipiales)..."
+                    className="w-full p-3 pl-10 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-slate-50 transition-all"
+                    placeholder="Search city or town..."
                 />
-                <Search className="absolute left-3 top-2.5 text-slate-400" size={16} />
+                <Search className="absolute left-3.5 top-3.5 text-slate-400 group-focus-within:text-blue-500 transition-colors" size={18} />
             </div>
 
             {isOpen && (
@@ -54,26 +54,31 @@ export default function CitySelector() {
                         className="fixed inset-0 z-10"
                         onClick={() => setIsOpen(false)}
                     />
-                    <div className="absolute z-20 w-full mt-1 bg-white border border-slate-200 rounded-md shadow-xl max-h-60 overflow-y-auto">
+                    <div className="absolute z-20 w-full mt-2 bg-white border border-slate-100 rounded-xl shadow-2xl shadow-slate-200/50 max-h-72 overflow-y-auto animate-in fade-in slide-in-from-top-2 duration-200">
                         {filteredCities.length === 0 ? (
-                            <div className="p-3 text-sm text-slate-500 text-center">No cities found</div>
+                            <div className="p-6 text-xs text-slate-400 text-center font-medium">No results found for your search</div>
                         ) : (
-                            <ul>
-                                {filteredCities.map((city) => (
-                                    <li key={`${city.name}-${city.department}`}>
-                                        <button
-                                            onClick={() => handleSelectCity(city)}
-                                            className="w-full text-left p-2 hover:bg-slate-50 flex items-center gap-2 transition-colors border-b border-slate-50 last:border-0"
-                                        >
-                                            <MapPin size={14} className="text-blue-500 shrink-0" />
-                                            <div>
-                                                <div className="font-semibold text-slate-800 text-sm">{city.name}</div>
-                                                <div className="text-xs text-slate-500">{city.department}</div>
-                                            </div>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
+                            <div className="p-2">
+                                <div className="px-3 py-2 text-[10px] uppercase tracking-widest text-slate-300 font-bold">Suggested Places</div>
+                                <ul>
+                                    {filteredCities.map((city) => (
+                                        <li key={`${city.name}-${city.department}`}>
+                                            <button
+                                                onClick={() => handleSelectCity(city)}
+                                                className="w-full text-left p-3 hover:bg-slate-50 rounded-lg flex items-center gap-3 transition-colors"
+                                            >
+                                                <div className="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 shrink-0">
+                                                    <MapPin size={14} />
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-slate-800 text-sm tracking-tight">{city.name}</div>
+                                                    <div className="text-[10px] text-slate-400 uppercase tracking-wider">{city.department}</div>
+                                                </div>
+                                            </button>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         )}
                     </div>
                 </>

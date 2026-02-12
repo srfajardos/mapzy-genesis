@@ -1,71 +1,160 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Map as MapIcon, Paintbrush, ShoppingCart, Globe } from 'lucide-react';
+import { ArrowRight, Map as MapIcon, Palette, Download, Sparkles } from 'lucide-react';
 
-export default function Home() {
+const HERO_IMAGES = [
+  '/slide1.png',
+  '/slide2.png',
+  '/slide3.png',
+  '/slide4.png',
+  '/slide5.png',
+  '/slide6.png'
+];
+
+export default function HomePage() {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [isFading, setIsFading] = useState(false);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIsFading(true);
+      // Sincronizamos el cambio de src con el punto de opacidad cero
+      setTimeout(() => {
+        setCurrentImageIndex((prev) => (prev + 1) % HERO_IMAGES.length);
+        setIsFading(false);
+      }, 500); 
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-between">
-      {/* Hero Section */}
-      <section className="relative w-full h-[90vh] flex items-center justify-center bg-slate-950 overflow-hidden">
-        <div className="absolute inset-0 opacity-30">
-          {/* Background decoration placeholder */}
-          <div className="absolute top-0 -left-4 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-          <div className="absolute top-0 -right-4 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        </div>
-
-        <div className="relative z-10 text-center px-4 max-w-4xl">
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
-            Tus recuerdos, <span className="text-blue-500">mapeados.</span>
-          </h1>
-          <p className="text-xl text-slate-400 mb-10 max-w-2xl mx-auto">
-            Diseña pósters minimalistas de alta calidad de cualquier rincón de Colombia. 
-            El regalo perfecto para los amantes de los viajes y la decoración.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+    <div className="min-h-screen bg-slate-950 text-slate-50 selection:bg-indigo-500/30">
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full z-50 border-b border-white/5 bg-slate-950/80 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-tr from-violet-600 to-indigo-600 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+              <MapIcon size={18} className="text-white" />
+            </div>
+            <span className="font-sans font-black tracking-tighter text-xl text-white">MAPZY</span>
+          </div>
+          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-400">
+            <a href="#features" className="hover:text-white transition-colors">Características</a>
+            <a href="#" className="hover:text-white transition-colors">Galería</a>
             <Link 
               href="/editor" 
-              className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-full font-semibold text-lg transition-all transform hover:scale-105 shadow-xl"
+              className="px-5 py-2.5 bg-white text-slate-950 rounded-full font-bold hover:bg-slate-200 transition-all active:scale-95"
             >
-              Comenzar a Diseñar
+              Empezar ahora
             </Link>
-            <Link 
-              href="#como-funciona" 
-              className="px-8 py-4 bg-slate-800 hover:bg-slate-700 text-white rounded-full font-semibold text-lg transition-all"
-            >
-              Cómo funciona
-            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 px-6 overflow-hidden">
+        {/* Subtle Background Glows */}
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-violet-600/5 rounded-full blur-[120px] pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          {/* Left: Content (Copy) */}
+          <div className="relative z-10 space-y-8 text-center lg:text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-indigo-400 text-xs font-bold uppercase tracking-widest">
+              <Sparkles size={14} />
+              <span>Calidad de Galería de Arte</span>
+            </div>
+            
+            <h1 className="font-serif text-5xl md:text-7xl lg:text-8xl leading-[1.1] tracking-tight text-white">
+              Convierte tus <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-400 to-indigo-400">Viajes en Arte</span>.
+            </h1>
+            
+            <p className="text-lg md:text-xl text-slate-400 max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
+              Diseña pósters minimalistas de tus lugares favoritos en Colombia. Calidad de museo, tipografía editorial y cartografía premium.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+              <Link 
+                href="/editor" 
+                className="group w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-2xl font-bold text-lg shadow-xl shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-1 transition-all flex items-center justify-center gap-2"
+              >
+                Crear mi Mapa
+                <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
+              </Link>
+              <button className="w-full sm:w-auto px-8 py-4 bg-transparent text-white border border-white/20 rounded-2xl font-bold text-lg hover:bg-white/5 transition-all">
+                Ver Galería
+              </button>
+            </div>
+          </div>
+
+          {/* Right: Clean & Raw Image Showcase */}
+          <div className="relative flex justify-center items-center h-[500px] lg:h-[650px] w-full overflow-hidden">
+            {/* Visual focus on the image itself, no frame, no perspective */}
+            <img 
+              key={HERO_IMAGES[currentImageIndex]}
+              src={HERO_IMAGES[currentImageIndex]} 
+              alt="Application Showcase"
+              className={`max-h-full max-w-full object-contain transition-opacity duration-1000 ease-in-out ${isFading ? 'opacity-0' : 'opacity-100'}`}
+            />
+            
+            {/* Ambient decoration (Soft glows around the image) */}
+            <div className="absolute -z-10 w-full h-full flex items-center justify-center">
+              <div className="w-3/4 h-3/4 bg-indigo-500/5 blur-[100px] rounded-full" />
+            </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section id="como-funciona" className="py-24 bg-white w-full">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-center text-slate-900 mb-16">Tres pasos para tu mapa perfecto</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
-                <Globe className="text-blue-600" size={32} />
-              </div>
-              <h3 className="text-xl font-bold mb-3">1. Elige tu lugar</h3>
-              <p className="text-slate-600">Busca cualquier ciudad o coordenadas en Colombia.</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
-                <Paintbrush className="text-blue-600" size={32} />
-              </div>
-              <h3 className="text-xl font-bold mb-3">2. Personaliza</h3>
-              <p className="text-slate-600">Cambia colores, estilos y añade tus propios títulos.</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
-                <ShoppingCart className="text-blue-600" size={32} />
-              </div>
-              <h3 className="text-xl font-bold mb-3">3. Recíbelo</h3>
-              <p className="text-slate-600">Impresión de alta calidad y envío a todo el país.</p>
-            </div>
+      <section id="features" className="py-32 bg-slate-900/30 relative border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center space-y-4 mb-20">
+            <h2 className="font-serif text-4xl md:text-5xl tracking-tight text-white">Diseño Profesional en 3 Pasos</h2>
+            <p className="text-slate-400 max-w-2xl mx-auto text-lg">No necesitas ser diseñador para crear una obra maestra.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <FeatureCard 
+              icon={<MapIcon className="text-indigo-400" />}
+              title="Elige tu Lugar"
+              description="Busca cualquier ciudad, pueblo o barrio de Colombia. Nuestra cartografía es precisa y detallada."
+            />
+            <FeatureCard 
+              icon={<Palette className="text-violet-400" />}
+              title="Personaliza el Estilo"
+              description="Desde el minimalismo nórdico hasta el futurismo hackerman. Cambia colores, fuentes y marcos."
+            />
+            <FeatureCard 
+              icon={<Download className="text-emerald-400" />}
+              title="Listo para Imprimir"
+              description="Descarga en alta resolución (300 DPI) optimizado para tamaños de póster estándar."
+            />
           </div>
         </div>
       </section>
-    </main>
+
+      {/* Footer */}
+      <footer className="py-20 border-t border-white/5 text-center">
+        <p className="text-slate-500 text-sm font-medium">
+          © 2026 MAPZY STUDIO. Hecho con pasión por el diseño y la cartografía.
+        </p>
+      </footer>
+    </div>
+  );
+}
+
+function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
+  return (
+    <div className="group p-10 bg-slate-900/50 border border-white/5 rounded-3xl hover:border-indigo-500/30 transition-all hover:-translate-y-2">
+      <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+        {icon}
+      </div>
+      <h3 className="text-xl font-bold text-white mb-4 tracking-tight">{title}</h3>
+      <p className="text-slate-400 leading-relaxed">{description}</p>
+    </div>
   );
 }

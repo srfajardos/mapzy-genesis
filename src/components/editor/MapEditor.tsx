@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useRef, useMemo, useEffect } from 'react';
-import Map from 'react-map-gl';
+import Map, { MapRef } from 'react-map-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useMapStore } from '@/store/useMapStore';
 import { MAP_THEMES } from '@/data/mapThemes';
@@ -12,43 +12,50 @@ export default function MapEditor() {
   const {
     lat, lng, zoom, theme, showLabels, mapColors, 
     isCustomMode, title, subtitle, textStyle, orientation, paperSize,
-    setCoords, setZoom 
+    font, showFrame, labelScale, setCoords, setZoom 
   } = useMapStore();
 
-  const mapRef = useRef<any>(null);
-  const isInternalMove = useRef(false);
+  const mapRef = useRef<MapRef>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   
   const activeTheme = useMemo(() => 
     MAP_THEMES[theme as keyof typeof MAP_THEMES] || MAP_THEMES.light, 
   [theme]);
 
-  // MASTER THEME & LABELS FUNCTION
+  // VIGILANTE DE TAMAÑO (ResizeObserver)
+  useEffect(() => {
+    if (!containerRef.current) return;
+    const observer = new ResizeObserver(() => {
+      mapRef.current?.resize();
+    });
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // MASTER THEME & LABELS
   const applyTheme = useCallback(() => {
-    if (!mapRef.current) return;
-    const map = mapRef.current.getMap();
-    if (!map.isStyleLoaded()) return;
+    const map = mapRef.current?.getMap();
+    if (!map || !map.isStyleLoaded()) return;
 
     const layers = map.getStyle().layers;
     if (!layers) return;
 
     const colors = isCustomMode ? {
-      water: mapColors.water,
-      land: mapColors.background,
-      road_major: mapColors.highway,
-      road_minor: mapColors.rural,
-      building: mapColors.building,
-      nature: mapColors.nature,
-      border: mapColors.border,
-      text: mapColors.text,
-      urban: mapColors.urban
+      water: mapColors.water, land: mapColors.background,
+      roadMain: mapColors.roadMain, roadStreet: mapColors.roadStreet,
+      roadMinor: mapColors.roadMinor, building: mapColors.building,
+      nature: mapColors.nature, border: mapColors.border,
+      text: mapColors.text, urban: mapColors.urban
     } : {
       ...activeTheme.colors,
+      roadMain: activeTheme.colors.road_major,
+      roadStreet: activeTheme.colors.road_minor,
+      roadMinor: activeTheme.colors.road_minor,
       urban: activeTheme.colors.road_minor
     };
 
     layers.forEach((layer: any) => {
       try {
-        // 1. Geometry Painting
         if (layer.id === 'background' || layer.type === 'background') {
           map.setPaintProperty(layer.id, 'background-color', colors.land);
         }
@@ -65,23 +72,20 @@ export default function MapEditor() {
         if (layer.type === 'line' && (layer.id.includes('road') || layer.id.includes('tunnel') || layer.id.includes('bridge'))) {
           map.setPaintProperty(layer.id, 'line-color', [
             'match', ['get', 'class'],
-            ['motorway', 'trunk', 'primary', 'motorway_link', 'trunk_link', 'primary_link'], colors.road_major,
-            ['secondary', 'tertiary', 'street', 'secondary_link', 'tertiary_link'], colors.urban || colors.road_minor,
-            colors.road_minor
+            ['motorway', 'trunk', 'primary', 'motorway_link', 'trunk_link', 'primary_link'], colors.roadMain,
+            ['secondary', 'tertiary', 'secondary_link', 'tertiary_link'], colors.roadStreet,
+            ['residential', 'service', 'path', 'pedestrian', 'track', 'road'], colors.roadMinor,
+            colors.roadMinor 
           ]);
         }
         if (layer.id.includes('admin') || layer.id.includes('boundary')) {
           if (layer.type === 'line') map.setPaintProperty(layer.id, 'line-color', colors.border);
         }
-
-        // 2. Labels Management (Visibility + Color)
         if (layer.type === 'symbol') {
           map.setLayoutProperty(layer.id, 'visibility', showLabels ? 'visible' : 'none');
           if (showLabels && colors.text) {
             map.setPaintProperty(layer.id, 'text-color', colors.text);
-            if (layer.paint?.['icon-color']) {
-              map.setPaintProperty(layer.id, 'icon-color', colors.text);
-            }
+            if (layer.paint?.['icon-color']) map.setPaintProperty(layer.id, 'icon-color', colors.text);
           }
         }
       } catch (e) {}
@@ -92,85 +96,96 @@ export default function MapEditor() {
     applyTheme();
   }, [showLabels, applyTheme]);
 
+  // INTERACTIVIDAD (FlyTo) - VERSIÓN ULTRA ROBUSTA
   useEffect(() => {
-    if (!mapRef.current) return;
-    const map = mapRef.current.getMap();
-    if (!isInternalMove.current) {
-      map.flyTo({
-        center: [lng, lat],
-        zoom: zoom,
-        essential: true,
-        duration: 1500
+    const map = mapRef.current;
+    if (!map) return;
+    const mapInstance = map.getMap();
+
+    // 1. Verificación de seguridad: ¿Ya estamos allí? (Evita loops y jitter)
+    const currentCenter = mapInstance.getCenter();
+    const dist = Math.sqrt(Math.pow(currentCenter.lng - lng, 2) + Math.pow(currentCenter.lat - lat, 2));
+    if (dist < 0.00001 && Math.abs(mapInstance.getZoom() - zoom) < 0.1) return;
+
+    // 2. Parar cualquier movimiento anterior
+    mapInstance.stop();
+
+    // 3. Pequeño delay para permitir que el motor de CSS y el ResizeObserver se asienten
+    const timer = setTimeout(() => {
+      mapInstance.resize(); // Sincronizar dimensiones finales
+      mapInstance.flyTo({ 
+        center: [lng, lat], 
+        zoom: zoom, 
+        duration: 2000,
+        essential: true 
       });
-    }
-    isInternalMove.current = false;
+    }, 100);
+
+    return () => clearTimeout(timer);
   }, [lat, lng, zoom]);
 
-  useEffect(() => {
-    if (mapRef.current) {
-      const timer = setTimeout(() => {
-        mapRef.current.getMap().resize();
-      }, 100);
-      return () => clearTimeout(timer);
-    }
-  }, [orientation, paperSize]);
-
-  // COMPACT & ALIGNED TEXT STYLES
   const getContainerClasses = () => {
     switch (textStyle) {
       case 'minimal':
-        return "absolute bottom-4 left-1/2 -translate-x-1/2 bg-white/70 backdrop-blur-sm px-6 py-4 rounded-lg shadow-xl border border-white/20 text-center min-w-[200px] pointer-events-none z-10";
+        return "absolute bottom-12 left-1/2 -translate-x-1/2 bg-white/40 backdrop-blur-md px-8 py-4 rounded-full shadow-2xl border border-white/30 text-center min-w-[240px] pointer-events-none z-20 transition-all duration-500 origin-bottom";
       case 'gradient':
-        const isDark = activeTheme.id === 'dark' || activeTheme.id === 'hackerman';
-        const grad = isDark ? 'from-black/0 via-black/40 to-black/80' : 'from-white/0 via-white/40 to-white/80';
-        return `absolute bottom-0 left-0 right-0 p-4 pt-10 bg-gradient-to-t ${grad} text-center pointer-events-none z-10`;
+        return "absolute bottom-0 left-0 w-full flex flex-col items-center justify-end pb-16 pointer-events-none z-20 transition-all duration-500 origin-bottom";
       case 'box':
       default:
-        return "absolute bottom-4 left-1/2 -translate-x-1/2 bg-white px-6 py-5 shadow-[10px_10px_0px_0px_rgba(15,23,42,0.1)] border-[3px] border-slate-900 text-center min-w-[240px] pointer-events-none z-10";
+        return "absolute bottom-10 left-1/2 -translate-x-1/2 bg-white px-10 py-8 shadow-[15px_15px_0px_0px_rgba(0,0,0,0.05)] border-[1px] border-slate-200 text-center min-w-[300px] pointer-events-none z-20 transition-all duration-500 origin-bottom";
     }
-  };
-
-  const getTextColorClass = () => {
-    if (textStyle === 'gradient') {
-      return (activeTheme.id === 'dark' || activeTheme.id === 'hackerman') ? 'text-white' : 'text-slate-900';
-    }
-    return 'text-slate-900';
   };
 
   return (
-    <div className="w-full h-full relative group overflow-hidden">
-      <div className="w-full h-full absolute inset-0">
-        <Map
-          key={theme} 
-          ref={mapRef}
-          mapboxAccessToken={MAPBOX_TOKEN}
-          initialViewState={{ longitude: lng, latitude: lat, zoom: zoom }}
-          onMove={(evt) => {
-            isInternalMove.current = true;
-            setCoords(evt.viewState.latitude, evt.viewState.longitude);
-            setZoom(evt.viewState.zoom);
-          }}
-          onLoad={applyTheme}
-          onStyleData={applyTheme}
-          mapStyle={activeTheme.styleUrl}
-          style={{ width: '100%', height: '100%' }}
-          attributionControl={false}
-        />
-      </div>
+    <div className="w-full h-full relative bg-slate-200 flex items-center justify-center overflow-hidden">
+      <div 
+        ref={containerRef}
+        className={`w-full h-full transition-all duration-500 ease-in-out relative ${
+          showFrame ? 'p-8 bg-white shadow-2xl' : 'p-0 bg-transparent'
+        }`}
+      >
+        <div className="w-full h-full relative overflow-hidden bg-slate-900 shadow-sm">
+          <Map
+            key={theme} 
+            ref={mapRef}
+            mapboxAccessToken={MAPBOX_TOKEN}
+            initialViewState={{ longitude: lng, latitude: lat, zoom: zoom }}
+            onMove={(evt) => {
+              // Actualizamos el store solo si el movimiento es significativo para evitar feedback loops
+              setCoords(evt.viewState.latitude, evt.viewState.longitude);
+              setZoom(evt.viewState.zoom);
+            }}
+            onLoad={applyTheme}
+            onStyleData={applyTheme}
+            mapStyle={activeTheme.styleUrl}
+            style={{ width: '100%', height: '100%' }}
+            attributionControl={false}
+          />
+          
+          {textStyle === 'gradient' && (
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none z-10" />
+          )}
 
-      {/* COMPACT Dynamic Aesthetic Overlay */}
-      <div className={getContainerClasses()}>
-        <h1 className={`text-3xl font-black tracking-[0.1em] uppercase mb-0.5 ${getTextColorClass()}`} style={{ fontFamily: 'Oswald, sans-serif' }}>
-          {title}
-        </h1>
-        {subtitle && (
-          <p className={`text-sm tracking-[0.2em] font-medium uppercase opacity-80 ${getTextColorClass()}`}>
-            {subtitle}
-          </p>
-        )}
-        <p className={`text-[10px] tracking-[0.3em] font-bold uppercase mt-1 opacity-60 ${getTextColorClass()}`}>
-          {`${lat.toFixed(4)}° N, ${lng.toFixed(4)}° W`}
-        </p>
+          <div 
+            className={getContainerClasses()}
+            style={{ transform: textStyle === 'gradient' ? `scale(${labelScale})` : `translateX(-50%) scale(${labelScale})` }}
+          >
+            <div className="text-center">
+              <h1 className={`uppercase leading-none mb-2 transition-all duration-500 ${font === 'serif' ? 'font-serif tracking-[0.4em] text-4xl font-light' : 'font-sans tracking-tighter text-5xl font-black'} ${textStyle === 'gradient' ? 'text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]' : 'text-slate-900'}`}>
+                {title}
+              </h1>
+              {subtitle && (
+                <p className={`uppercase tracking-[0.3em] text-xs font-medium opacity-70 transition-all duration-500 ${textStyle === 'gradient' ? 'text-white drop-shadow-md' : 'text-slate-600'}`}>
+                  {subtitle}
+                </p>
+              )}
+              <div className={`h-[1px] w-12 mx-auto my-4 transition-all ${textStyle === 'gradient' ? 'bg-white/40' : 'bg-slate-300'}`} />
+              <p className={`text-[9px] tracking-[0.4em] font-bold uppercase opacity-50 ${textStyle === 'gradient' ? 'text-white' : 'text-slate-900'}`}>
+                {`${lat.toFixed(4)}° N / ${lng.toFixed(4)}° W`}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

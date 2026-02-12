@@ -11,11 +11,16 @@ interface MapState {
   paperSize: string;
   showLabels: boolean;
   isCustomMode: boolean;
+  font: 'sans' | 'serif';
+  showFrame: boolean;
+  labelScale: number;
   mapColors: {
     background: string;
     nature: string;
     infrastructure: string;
-    highway: string;
+    roadMain: string;
+    roadStreet: string;
+    roadMinor: string;
     urban: string;
     rural: string;
     water: string;
@@ -34,33 +39,41 @@ interface MapState {
   setShowLabels: (show: boolean) => void;
   setIsCustomMode: (isCustom: boolean) => void;
   setTextStyle: (style: 'box' | 'gradient' | 'minimal') => void;
-  setMapColor: (key: 'background' | 'nature' | 'infrastructure' | 'highway' | 'urban' | 'rural' | 'water' | 'text' | 'building' | 'border' | 'airport', color: string) => void;
+  setFont: (font: 'sans' | 'serif') => void;
+  setShowFrame: (show: boolean) => void;
+  setLabelScale: (scale: number) => void;
+  setMapColor: (key: keyof MapState['mapColors'], color: string) => void;
 }
 
 export const useMapStore = create<MapState>((set) => ({
-  lat: 6.2442, // Medellín default
+  lat: 6.2442, 
   lng: -75.5812,
   zoom: 12,
-  theme: 'light', // Default theme ID
+  theme: 'light', 
   title: 'MEDELLÍN',
   subtitle: 'ANTIOQUIA',
   orientation: 'portrait',
   paperSize: '50x70cm',
-  textStyle: 'box', // Default text style
-  showLabels: false, // Default labels OFF as requested
+  textStyle: 'box', 
+  showLabels: false, 
   isCustomMode: false,
+  font: 'sans',
+  showFrame: false,
+  labelScale: 1,
   mapColors: {
-    background: '#ffffff', // Default white background
+    background: '#ffffff', 
     nature: '#e6e6e6',
     infrastructure: '#d0d0d0',
-    highway: '#000000',
+    roadMain: '#000000', 
+    roadStreet: '#555555',
+    roadMinor: '#bbbbbb',
     urban: '#333333',
     rural: '#cccccc',
     water: '#e0e0e0',
     text: '#000000',
-    building: '#d9d9d9', // Default building color
-    border: '#a0a0a0', // Default border color
-    airport: '#808080', // Default airport color
+    building: '#d9d9d9', 
+    border: '#a0a0a0', 
+    airport: '#808080', 
   },
   setCoords: (lat, lng) => set({ lat, lng }),
   setZoom: (zoom) => set({ zoom }),
@@ -71,6 +84,9 @@ export const useMapStore = create<MapState>((set) => ({
   setShowLabels: (showLabels) => set({ showLabels }),
   setIsCustomMode: (isCustomMode) => set({ isCustomMode }),
   setTextStyle: (textStyle) => set({ textStyle }),
+  setFont: (font) => set({ font }),
+  setShowFrame: (showFrame) => set({ showFrame }),
+  setLabelScale: (labelScale) => set({ labelScale }),
   setMapColor: (key, color) =>
     set((state) => ({
       mapColors: { ...state.mapColors, [key]: color }
