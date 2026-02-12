@@ -6,19 +6,11 @@ import CitySelector from './CitySelector';
 import { COLOMBIA_CITIES } from '@/data/colombia-cities';
 import { Layout, Map as MapIcon, Type, Smartphone, Monitor, Palette, Shuffle, LocateFixed, Wand2 } from 'lucide-react';
 
-const MAP_STYLES = [
-  { name: 'Light', url: 'mapbox://styles/mapbox/light-v11' },
-  { name: 'Dark', url: 'mapbox://styles/mapbox/dark-v11' },
-  { name: 'Satellite', url: 'mapbox://styles/mapbox/satellite-v9' },
-];
-
-const PAPER_SIZES = [
-  { name: 'A2', label: '42x59 cm', value: 'A2' },
-  { name: 'A3', label: '29x42 cm', value: 'A3' },
-  { name: 'A4', label: '21x29 cm', value: 'A4' },
-  { name: 'Poster', label: '50x70 cm', value: '50x70cm' },
-  { name: 'Poster L', label: '70x100 cm', value: '70x100cm' },
-  { name: 'US Poster', label: '18x24 in', value: '18x24in' },
+const PRESET_THEMES = [
+  { id: 'light', name: 'Light' },
+  { id: 'dark', name: 'Dark' },
+  { id: 'blueprint', name: 'Blueprint' },
+  { id: 'hackerman', name: 'Hackerman' },
 ];
 
 const TEXT_STYLES = [
@@ -29,8 +21,8 @@ const TEXT_STYLES = [
 
 export default function EditorControls() {
   const {
-    style,
-    setStyle,
+    theme,
+    setTheme,
     title,
     subtitle,
     setText,
@@ -44,8 +36,6 @@ export default function EditorControls() {
     setMapColor,
     isCustomMode,
     setIsCustomMode,
-    paperSize,
-    setPaperSize,
     textStyle,
     setTextStyle
   } = useMapStore();
@@ -202,14 +192,14 @@ export default function EditorControls() {
           <h2>Base Style</h2>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {MAP_STYLES.map((s) => (
+          {PRESET_THEMES.map((s) => (
             <button
-              key={s.url}
+              key={s.id}
               onClick={() => {
                 setIsCustomMode(false);
-                setStyle(s.url);
+                setTheme(s.id);
               }}
-              className={`p-3 text-sm rounded-md border transition-all ${style === s.url && !isCustomMode
+              className={`p-3 text-sm rounded-md border transition-all ${theme === s.id && !isCustomMode
                 ? 'bg-blue-600 border-blue-600 text-white shadow-md'
                 : 'bg-white border-slate-200 text-slate-600 hover:border-blue-400'
                 }`}

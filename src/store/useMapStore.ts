@@ -4,7 +4,7 @@ interface MapState {
   lat: number;
   lng: number;
   zoom: number;
-  style: string;
+  theme: string;
   title: string;
   subtitle: string;
   orientation: 'portrait' | 'landscape';
@@ -27,7 +27,7 @@ interface MapState {
   textStyle: 'box' | 'gradient' | 'minimal';
   setCoords: (lat: number, lng: number) => void;
   setZoom: (zoom: number) => void;
-  setStyle: (style: string) => void;
+  setTheme: (themeId: string) => void;
   setText: (title: string, subtitle: string) => void;
   setOrientation: (orientation: 'portrait' | 'landscape') => void;
   setPaperSize: (size: string) => void;
@@ -41,9 +41,9 @@ export const useMapStore = create<MapState>((set) => ({
   lat: 6.2442, // Medellín default
   lng: -75.5812,
   zoom: 12,
-  style: 'mapbox://styles/mapbox/light-v11', // Default to Light for custom mode base
+  theme: 'light', // Default theme ID
   title: 'MEDELLÍN',
-  subtitle: '6.2442° N, 75.5812° W',
+  subtitle: 'ANTIOQUIA',
   orientation: 'portrait',
   paperSize: '50x70cm',
   textStyle: 'box', // Default text style
@@ -64,7 +64,7 @@ export const useMapStore = create<MapState>((set) => ({
   },
   setCoords: (lat, lng) => set({ lat, lng }),
   setZoom: (zoom) => set({ zoom }),
-  setStyle: (style) => set({ style }),
+  setTheme: (theme) => set({ theme }),
   setText: (title, subtitle) => set({ title, subtitle }),
   setOrientation: (orientation) => set({ orientation }),
   setPaperSize: (paperSize) => set({ paperSize }),
