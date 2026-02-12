@@ -2,6 +2,14 @@
 
 Mapzy es una aplicación web moderna construida con Next.js que permite a los usuarios diseñar y comprar pósters decorativos basados en mapas de cualquier lugar de Colombia.
 
+## Características Principales
+
+- **Temas de Alto Contraste (Urban Skeleton):** Diseños artísticos optimizados para impresión (Light, Dark, Blueprint, Hackerman).
+- **Editor en Tiempo Real:** Personalización instantánea de colores, etiquetas y tipografía.
+- **Layouts Flexibles:** Diferentes estilos de visualización para títulos y coordenadas (Classic Box, Minimal, Modern Fade).
+- **Soporte Multiformato:** Cambio dinámico entre orientaciones (Portrait/Landscape) y tamaños de papel.
+- **Buscador de Ciudades:** Exploración rápida de las principales ciudades de Colombia.
+
 ## Stack Tecnológico
 
 - **Framework:** [Next.js 14 (App Router)](https://nextjs.org/)
@@ -45,6 +53,7 @@ Visita [/editor](http://localhost:3000/editor) para probar el editor de mapas.
 
 - `src/app`: Rutas y páginas de la aplicación.
 - `src/components`: Componentes de UI y lógica del editor.
+- `src/data`: Datos estáticos y configuraciones de temas (`mapThemes.ts`).
 - `src/store`: Estado global con Zustand.
 - `src/hooks`: Hooks personalizados.
 
@@ -53,3 +62,4 @@ Visita [/editor](http://localhost:3000/editor) para probar el editor de mapas.
 - Implementar Geocoding real para la búsqueda de lugares.
 - Integración de pasarela de pagos con Wompi Colombia.
 - Generación de PDF/Imagen de alta resolución para impresión.
+- Previsualización en Mockups de marcos decorativos.
